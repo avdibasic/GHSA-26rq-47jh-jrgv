@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 762" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title id="t">Portainer cross-environment authorization bypass</title>
+  <desc id="d">A low-privilege user authorized only on the test environment migrates a stack into the production environment. The Portainer migrate handler authorizes the caller against the source (test) environment but never against the target (production) environment named in the request body, so an attacker-controlled workload deploys into production.</desc>
+  <style>
+    /* Standalone fallback palette (e.g. GitHub) follows the viewer OS theme.
+       When inlined on the site, the diagram instead inherits the site's vars. */
+    svg{ --c-ink:#1a2230; --c-muted:#5b6676; --c-card:#ffffff; --c-field:#f4f6fa; --c-line:#dfe4ec; }
+    @media (prefers-color-scheme: dark){
+      svg{ --c-ink:#e7ecf4; --c-muted:#9aa6ba; --c-card:#141b26; --c-field:#0e1621; --c-line:#2b3542; }
+    }
+    .card{ fill:var(--surface,var(--c-card)); stroke:var(--line,var(--c-line)); stroke-width:1.5 }
+    .field{ fill:var(--surface-2,var(--c-field)); stroke:var(--line,var(--c-line)); stroke-width:1 }
+    .ink{ fill:var(--text,var(--c-ink)) }
+    .muted{ fill:var(--muted,var(--c-muted)) }
+    .mstroke{ stroke:var(--muted,#8a93a5) } .mfill{ fill:var(--muted,#8a93a5) }
+    .b{ font-weight:700 } .sb{ font-weight:600 }
+    .mono{ font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace }
+    .ok{ fill:#16a34a } .bad{ fill:#e14348 } .oks{ stroke:#16a34a } .bads{ stroke:#e14348 }
+    .zoneok{ fill:rgba(22,163,74,.08); stroke:rgba(22,163,74,.40); stroke-width:1.5 }
+    .zonebad{ fill:rgba(225,67,72,.08); stroke:rgba(225,67,72,.40); stroke-width:1.5 }
+    .pillok{ fill:rgba(22,163,74,.12); stroke:rgba(22,163,74,.45); stroke-width:1 }
+    .hazbox{ fill:rgba(225,67,72,.08); stroke:#e14348; stroke-width:2 }
+    .ssrc{ fill:#4aa3e0 } .ssrc2{ fill:#2f7fc0 } .stgt{ fill:#e5604a } .stgt2{ fill:#c23a2c }
+  </style>
+  <defs>
+    <marker id="ar-bad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e14348"/></marker>
+    <marker id="ar-mut" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mfill"/></marker>
+    <pattern id="haz" width="18" height="14" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+      <rect width="18" height="14" fill="#e14348" opacity="0.0"/>
+      <rect width="9" height="14" fill="#e14348" opacity="0.55"/>
+    </pattern>
+    <g id="stack">
+      <rect x="-32" y="-26" width="64" height="16" rx="3"/><circle cx="-22" cy="-18" r="2.4" fill="#ffffff" opacity=".85"/><rect x="-14" y="-19" width="30" height="2.4" fill="#ffffff" opacity=".55"/>
+      <rect x="-32" y="-6"  width="64" height="16" rx="3"/><circle cx="-22" cy="2"   r="2.4" fill="#ffffff" opacity=".85"/><rect x="-14" y="1"   width="30" height="2.4" fill="#ffffff" opacity=".55"/>
+      <rect x="-32" y="14"  width="64" height="16" rx="3"/><circle cx="-22" cy="22"  r="2.4" fill="#ffffff" opacity=".85"/><rect x="-14" y="21"  width="30" height="2.4" fill="#ffffff" opacity=".55"/>
+    </g>
+  </defs>
+
+  <!-- title -->
+  <text x="672" y="52" text-anchor="middle" class="ink b" font-size="34" letter-spacing="0.5">PORTAINER CROSS-ENVIRONMENT AUTHORIZATION BYPASS</text>
+  <text x="672" y="92"  text-anchor="middle" class="muted" font-size="16.5">How the bypass works: a low-privilege user authorized only on the TEST environment migrates a</text>
+  <text x="672" y="114" text-anchor="middle" class="muted" font-size="16.5">stack into the PRODUCTION environment, bypassing authorization.</text>
+
+  <!-- zones -->
+  <rect class="zoneok"  x="40"  y="168" width="596" height="392" rx="14"/>
+  <rect class="zonebad" x="708" y="168" width="596" height="392" rx="14"/>
+  <text x="62" y="200" class="ok sb" font-size="13" letter-spacing="0.6">ALLOWED FOR lowpriv · TEST ENVIRONMENT (SOURCE)</text>
+  <line x1="56" y1="214" x2="620" y2="214" class="oks" opacity="0.28"/>
+  <text x="730" y="200" class="bad sb" font-size="13" letter-spacing="0.6">NOT ALLOWED FOR lowpriv · PRODUCTION ENVIRONMENT (TARGET)</text>
+  <line x1="724" y1="214" x2="1288" y2="214" class="bads" opacity="0.28"/>
+
+  <!-- isolation boundary -->
+  <line x1="672" y1="168" x2="672" y2="560" class="bads" stroke-width="2.4" stroke-dasharray="8 7" opacity="0.85"/>
+  <text x="657" y="366" text-anchor="middle" transform="rotate(-90 657 366)" class="muted sb" font-size="10.5" letter-spacing="0.8">ISOLATION BOUNDARY · BYPASSED</text>
+  <circle cx="672" cy="398" r="7" fill="#e14348" opacity="0.9"/>
+  <circle cx="672" cy="398" r="13" fill="#e14348" opacity="0.22"/>
+
+  <!-- lowpriv card -->
+  <rect class="card" x="66" y="286" width="160" height="200" rx="12"/>
+  <circle cx="146" cy="338" r="27" class="field"/>
+  <circle cx="146" cy="330" r="9.5" class="mfill"/>
+  <path d="M129 358 q17 -19 34 0" fill="none" class="mstroke" stroke-width="3"/>
+  <text x="146" y="400" text-anchor="middle" class="ink b" font-size="16">lowpriv</text>
+  <text x="146" y="419" text-anchor="middle" class="muted" font-size="11">Low-Privilege User</text>
+  <rect class="pillok" x="80" y="432" width="132" height="42" rx="8"/>
+  <g transform="translate(94,447)"><circle cx="3" cy="3" r="3.4" fill="none" class="oks" stroke-width="2"/><path d="M6 3 h9 M12 3 v4 M15 3 v4" class="oks" stroke-width="2" fill="none"/></g>
+  <text x="116" y="449" class="ok sb" font-size="10.5">Stack Rights:</text>
+  <text x="116" y="464" class="ok b" font-size="10.5">TEST ONLY</text>
+
+  <!-- creates arrow -->
+  <line x1="228" y1="360" x2="352" y2="360" class="mstroke" stroke-width="2" marker-end="url(#ar-mut)"/>
+  <text x="290" y="350" text-anchor="middle" class="muted" font-size="11">Creates / Manages</text>
+
+  <!-- TEST environment card -->
+  <rect class="card" x="356" y="260" width="246" height="232" rx="12"/>
+  <text x="479" y="289" text-anchor="middle" class="ink b" font-size="15">TEST ENVIRONMENT</text>
+  <text x="479" y="308" text-anchor="middle" class="muted" font-size="11">Source · Where the stack originates</text>
+  <g transform="translate(479,372)" class="ssrc"><use href="#stack"/></g>
+  <text x="479" y="452" text-anchor="middle" class="ink b" font-size="15">migration-proof</text>
+  <text x="479" y="473" text-anchor="middle" class="ink b" font-size="15">stack (source)</text>
+
+  <!-- padlock, unlocked -->
+  <g transform="translate(818,268)">
+    <rect x="0" y="22" width="40" height="30" rx="5" class="bads" fill="rgba(225,67,72,.1)" stroke-width="2.4"/>
+    <path d="M7 22 v-7 a13 13 0 0 1 25 -4" fill="none" class="bads" stroke-width="2.4"/>
+    <circle cx="20" cy="35" r="3.4" class="bad"/><rect x="18.4" y="37" width="3.2" height="8" class="bad"/>
+    <path d="M44 6 l7 -4 M46 14 l8 -1 M44 -2 l5 -6" class="bads" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <text x="838" y="346" text-anchor="middle" class="bad b" font-size="13.5">NO GRANT FOR</text>
+  <text x="838" y="364" text-anchor="middle" class="bad b" font-size="13.5">lowpriv</text>
+
+  <!-- exploit arrow across boundary -->
+  <path d="M686 398 H 966" fill="none" class="bads" stroke-width="4" marker-end="url(#ar-bad)"/>
+  <text x="840" y="430" text-anchor="middle" class="bad b" font-size="14" letter-spacing="0.5">EXPLOIT</text>
+  <text x="840" y="449" text-anchor="middle" class="muted" font-size="11">Migrate handler deploys the stack</text>
+  <text x="840" y="464" text-anchor="middle" class="muted" font-size="11">directly into PRODUCTION</text>
+
+  <!-- PRODUCTION environment card -->
+  <rect class="card" x="978" y="248" width="310" height="282" rx="12"/>
+  <text x="1133" y="278" text-anchor="middle" class="ink b" font-size="15">PRODUCTION ENVIRONMENT</text>
+  <text x="1133" y="297" text-anchor="middle" class="muted" font-size="10.5">Target · Chosen by the attacker in the API request</text>
+  <rect class="hazbox" x="1000" y="312" width="266" height="200" rx="10"/>
+  <rect x="1002" y="314" width="262" height="12" rx="2" fill="url(#haz)"/>
+  <g transform="translate(1133,388)" class="stgt"><use href="#stack"/></g>
+  <text x="1133" y="456" text-anchor="middle" class="bad b" font-size="13.5">ATTACKER-CONTROLLED</text>
+  <text x="1133" y="474" text-anchor="middle" class="bad b" font-size="13.5">WORKLOAD</text>
+  <text x="1133" y="494" text-anchor="middle" class="bad" font-size="10.5">Now deployed and running in production</text>
+
+  <!-- migrate handler card -->
+  <rect class="card" x="398" y="520" width="548" height="222" rx="12"/>
+  <circle cx="418" cy="543" r="5" fill="#ff5f57"/><circle cx="436" cy="543" r="5" fill="#febc2e"/><circle cx="454" cy="543" r="5" fill="#28c840"/>
+  <text x="672" y="548" text-anchor="middle" class="ink b" font-size="13" letter-spacing="0.6">PORTAINER MIGRATE HANDLER</text>
+  <line x1="398" y1="562" x2="946" y2="562" class="card" stroke-width="1"/>
+  <rect class="field" x="418" y="574" width="508" height="50" rx="8"/>
+  <text x="434" y="595" class="ink mono" font-size="13"><tspan class="b">POST</tspan> /api/stacks/{id}/migrate</text>
+  <text x="434" y="614" class="mono" font-size="13"><tspan class="muted">Request Body: { "EndpointID": </tspan><tspan class="bad b">"PRODUCTION"</tspan><tspan class="muted"> }</tspan></text>
+  <text x="420" y="652" class="ok b" font-size="13">✓</text>
+  <text x="440" y="652" class="ok sb" font-size="12.5">Authorizes caller against the SOURCE (test) environment</text>
+  <text x="420" y="678" class="bad b" font-size="13">✗</text>
+  <text x="440" y="678" class="bad sb" font-size="12.5">NEVER authorizes against the TARGET (production) named in request</text>
+  <text x="440" y="697" class="muted" font-size="10.5">The target endpoint is read directly from the request body and trusted without</text>
+  <text x="440" y="711" class="muted" font-size="10.5">authorization checks.</text>
+</svg>
