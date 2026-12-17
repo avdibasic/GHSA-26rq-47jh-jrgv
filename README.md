@@ -8,7 +8,6 @@ Proof of concept for a cross-environment authorization bypass in Portainer stack
 **CWE:** CWE-862 Missing Authorization, CWE-863 Incorrect Authorization, CWE-639 Authorization Bypass Through User-Controlled Key  
 **Affected:** `>= 2.45.0, < 2.45.5`, `>= 2.21.4, < 2.45.0`, `>= 3.0.0, < 3.2.0`  
 **Fixed in:** 2.45.5 (LTS) and 3.2.0 (Business Edition)  
-**Reported by:** [avdibasic](https://github.com/avdibasic)
 
 ![Portainer cross-environment stack migration attack overview](portainer-attack-overview.svg)
 
